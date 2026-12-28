@@ -28,12 +28,10 @@ class NIP
 {
     /**
      * Normalizes form of the NIP number
-     * 
-     * @param string $nip
-     *            input string
+     * @param string|null $nip input string
      * @return string|false
      */
-    public static function normalize($nip)
+    public static function normalize(?string $nip): string|false
     {
         if (is_null($nip) || strlen($nip) == 0) {
             return false;
@@ -51,12 +49,10 @@ class NIP
 
     /**
      * Checks if specified NIP is valid
-     * 
-     * @param string $nip
-     *            input number
+     * @param string|null $nip input number
      * @return bool
      */
-    public static function is_valid($nip)
+    public static function is_valid(?string $nip): bool
     {
         if (! ($nip = self::normalize($nip))) {
             return false;

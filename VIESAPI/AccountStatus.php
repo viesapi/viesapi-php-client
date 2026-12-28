@@ -26,49 +26,49 @@ namespace VIESAPI;
  */
 class AccountStatus
 {
-    public $uid;
+    public string $uid;
 
-    public $type;
+    public string $type;
 
-    public $valid_to;
+    public ?string $valid_to;
 
-    public $billing_plan_name;
+    public string $billing_plan_name;
 
-    public $subscription_price;
+    public float $subscription_price;
 
-    public $item_price;
+    public float $item_price;
 
-    public $item_price_status;
-    public $item_price_parsed;
+    public float $item_price_status;
+    public float $item_price_parsed;
 
-    public $limit;
+    public int $limit;
 
-    public $additional_queries;
+    public int $additional_queries;
 
-    public $request_delay;
+    public int $request_delay;
 
-    public $domain_limit;
+    public int $domain_limit;
 
-    public $overplan_allowed;
+    public bool $overplan_allowed;
 
-    public $excel_addin;
+    public bool $excel_addin;
 	
-	public $app;
+	public bool $app;
 
-    public $cli;
+    public bool $cli;
 
-    public $stats;
+    public bool $stats;
 
-    public $monitor;
+    public bool $monitor;
 
-    public $func_get_vies_data;
-    public $func_get_vies_data_parsed;
+    public bool $func_get_vies_data;
+    public bool $func_get_vies_data_parsed;
 
-    public $vies_data_count;
+    public int $vies_data_count;
 
-    public $vies_data_parsed_count;
+    public int $vies_data_parsed_count;
 	
-    public $total_count;
+    public int $total_count;
 
     /**
      * Get object data as string

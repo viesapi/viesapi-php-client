@@ -26,7 +26,7 @@
 			// Create a client object and establish connection to the test system
 			$viesapi = new \VIESAPI\VIESAPIClient();
 			
-			$euvat = 'PL7171642051';
+			$euvat = 'PL5241573409';
 
             // Customize curl client (optional)
             $viesapi->set_curl_cb(function($curl) {
@@ -72,9 +72,10 @@
 
             // Upload batch of VAT numbers and get their current VAT statuses and trader data
             $numbers = array(
-                $euvat,
-                'DK56314210',
-                'CZ7710043187'
+                'ATU31008466',
+                'CY22516855F',
+                'HR64836211286',
+                'HU27733091'
             );
 
             $token = $viesapi->get_vies_data_async($numbers);
@@ -86,7 +87,7 @@
                 die();
             }
 
-            // Check batch result and download data (at production it usually takes 2-3 min for a result to be ready)
+            // Check batch result and download data (at production it usually takes 2-5 min for a result to be ready)
             while (($result = $viesapi->get_vies_data_async_result($token)) === false) {
                 if ($viesapi->get_last_error_code() !== \VIESAPI\Error::BATCH_PROCESSING) {
                     echo '<p>Error: ' . $viesapi->get_last_error() . ' (code: ' . $viesapi->get_last_error_code() . ')</p>';

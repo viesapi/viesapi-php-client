@@ -26,9 +26,8 @@ namespace VIESAPI;
  */
 abstract class Number
 {
-    const EUVAT = 1;
-
-    const NIP = 2;
+    const int EUVAT = 1;
+    const int NIP = 2;
 }
 
 /* EOF */

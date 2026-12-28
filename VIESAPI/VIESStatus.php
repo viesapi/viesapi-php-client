@@ -26,11 +26,11 @@ namespace VIESAPI;
  */
 class VIESStatus
 {
-    public $uid;
+    public string $uid;
 
-    public $available;
+    public bool $available;
 
-    public $countries;
+    public array $countries;
 
     public function __construct()
     {
@@ -44,7 +44,7 @@ class VIESStatus
     public function __toString()
     {
         return 'VIESStatus: [uid = ' . $this->uid
-            . ', available = ' . $this->available
+            . ', available = ' . ($this->available ? 'true' : 'false')
             . ', countries = ' . implode(', ', $this->countries)
             . ']';
     }

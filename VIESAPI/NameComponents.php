@@ -26,13 +26,13 @@ namespace VIESAPI;
  */
 class NameComponents
 {
-    public $name;
+    public string $name;
 
-    public $legal_form;
+    public string $legal_form;
 
-    public $legal_form_canonical_id;
+    public int $legal_form_canonical_id;
 
-    public $legal_form_canonical_name;
+    public string $legal_form_canonical_name;
 
     /**
      * Get object data as string

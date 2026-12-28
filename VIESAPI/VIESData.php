@@ -26,35 +26,29 @@ namespace VIESAPI;
  */
 class VIESData
 {
-    public $uid;
+    public string $uid;
     
-    public $country_code;
+    public string $country_code;
 
-    public $vat_number;
+    public string $vat_number;
 
-    public $valid;
+    public bool $valid;
 
-    public $trader_name;
+    public string $trader_name;
 
-    /**
-     * @var NameComponents
-     */
-    public $trader_name_components;
+    public ?NameComponents $trader_name_components;
 
-    public $trader_company_type;
+    public string $trader_company_type;
 
-    public $trader_address;
+    public string $trader_address;
 
-    /**
-     * @var AddressComponents
-     */
-    public $trader_address_components;
+    public ?AddressComponents $trader_address_components;
 
-    public $id;
+    public string $id;
 
-    public $date;
+    public string $date;
 
-    public $source;
+    public string $source;
 
     /**
      * Get object data as string

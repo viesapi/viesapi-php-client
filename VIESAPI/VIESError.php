@@ -26,17 +26,17 @@ namespace VIESAPI;
  */
 class VIESError
 {
-    public $uid;
+    public string $uid;
     
-    public $country_code;
+    public string $country_code;
 
-    public $vat_number;
+    public string $vat_number;
 
-    public $error;
+    public string $error;
 
-    public $date;
+    public string $date;
 
-    public $source;
+    public string $source;
 
     /**
      * Get object data as string

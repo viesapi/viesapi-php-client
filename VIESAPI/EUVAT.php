@@ -28,10 +28,10 @@ class EUVAT
 {
     /**
      * Normalizes form of the VAT number
-     * @param string $number VAT number in any valid format
+     * @param string|null $number VAT number in any valid format
      * @return string|false normalized VAT number
      */
-    public static function normalize($number)
+    public static function normalize(?string $number): string|false
     {
         if (is_null($number) || strlen($number) <= 2) {
             return false;
@@ -49,10 +49,10 @@ class EUVAT
 
     /**
      * Checks if specified VAT number is valid
-     * @param string $number input number
+     * @param string|null $number input number
      * @return bool true if number is valid
      */
-    public static function is_valid($number)
+    public static function is_valid(?string $number): bool
     {
         if (! ($number = self::normalize($number))) {
             return false;

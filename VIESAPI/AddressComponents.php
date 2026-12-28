@@ -26,19 +26,19 @@ namespace VIESAPI;
  */
 class AddressComponents
 {
-    public $country;
+    public ?string $country;
 
-    public $postal_code;
+    public ?string $postal_code;
 
-    public $city;
+    public ?string $city;
 
-    public $street;
+    public ?string $street;
 
-    public $street_number;
+    public ?string $street_number;
 
-    public $house_number;
+    public ?string $house_number;
 
-    public $other;
+    public ?string $other;
 
     /**
      * Get object data as string

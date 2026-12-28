@@ -26,11 +26,11 @@ namespace VIESAPI;
  */
 class BatchResult
 {
-    public $uid;
+    public string $uid;
 
-    public $numbers;
+    public array $numbers;
     
-    public $errors;
+    public array $errors;
 
     public function __construct()
     {

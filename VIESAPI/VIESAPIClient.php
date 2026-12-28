@@ -21,38 +21,56 @@
 
 namespace VIESAPI;
 
+use Closure;
+use CurlHandle;
+use Exception;
+use SimpleXMLElement;
+
 /**
  * VIES API service client
  */
 class VIESAPIClient
 {
-    const VERSION = '1.3.3';
+    const string VERSION = '1.3.4';
 
-    const PRODUCTION_URL = 'https://viesapi.eu/api';
-    const TEST_URL = 'https://viesapi.eu/api-test';
+    const string PRODUCTION_URL = 'https://viesapi.eu/api';
+    const string TEST_URL = 'https://viesapi.eu/api-test';
     
-    const TEST_ID = 'test_id';
-    const TEST_KEY = 'test_key';
+    const string TEST_ID = 'test_id';
+    const string TEST_KEY = 'test_key';
 
-    private $url;
-    private $id;
-    private $key;
-    private $app;
+    private string $url;
+    private string $id;
+    private string $key;
+    private ?string $app;
 
-    private $curl_cb;
+    private ?Closure $curl_cb;
 
-    private $errcode;
-    private $err;
+    private int $errcode;
+    private ?string $err;
 
     /**
      * VIES API PSR-0 autoloader
      */
-    public static function autoload($className)
+    public static function autoload(string $className): void
+    {
+        $className = str_replace('VIESAPI\\', '', $className);
+        $path = __DIR__ . DIRECTORY_SEPARATOR . str_replace('\\', DIRECTORY_SEPARATOR, $className) . '.php';
+
+        if (file_exists($path)) {
+            require $path;
+        }
+    }
+
+    /**
+     * Register VIES API's PSR-0 autoloader
+     */
+    public static function registerAutoloader(): void
     {
         $files = array(
-			'Error.php',
+            'Error.php',
             'LegalForm.php',
-			'AccountStatus.php',
+            'AccountStatus.php',
             'CountryStatus.php',
             'NameComponents.php',
             'AddressComponents.php',
@@ -64,30 +82,24 @@ class VIESAPIClient
             'EUVAT.php',
             'Number.php'
         );
-        
+
         foreach ($files as $file) {
             $path = __DIR__ . DIRECTORY_SEPARATOR . $file;
-            
+
             if (file_exists($path)) {
                 require_once $path;
             }
         }
-    }
 
-    /**
-     * Register VIES API's PSR-0 autoloader
-     */
-    public static function registerAutoloader()
-    {
         spl_autoload_register(__NAMESPACE__ . '\\VIESAPIClient::autoload');
     }
 
     /**
      * Construct new service client object
-     * @param string $id VIES API key identifier
-     * @param string $key VIES API key
+     * @param string|null $id VIES API key identifier
+     * @param string|null $key VIES API key
      */
-    public function __construct($id = null, $key = null)
+    public function __construct(?string $id = null, ?string $key = null)
     {
         $this->url = self::TEST_URL;
         $this->id = self::TEST_ID;
@@ -108,27 +120,27 @@ class VIESAPIClient
      * Set non default service URL
      * @param string $url service URL
      */
-    public function set_url($url)
+    public function set_url(string $url): void
     {
         $this->url = $url;
     }
 
     /**
      * Set application info
-     * @param string $app app info
+     * @param string|null $app app info
      */
-    public function set_app($app)
+    public function set_app(?string $app): void
     {
         $this->app = $app;
     }
 
     /**
      * Set callback for curl customization
-     * @param callable $cb curl callback with a resource|CurlHandle as input parameter
+     * @param callable $cb curl callback with a CurlHandle as input parameter
      */
-    public function set_curl_cb($cb)
+    public function set_curl_cb(callable $cb): void
     {
-        $this->curl_cb = $cb;
+        $this->curl_cb = $cb(...);
     }
 
     /**
@@ -136,7 +148,7 @@ class VIESAPIClient
      * @param string $euvat EU VAT number with 2-letter country prefix
      * @return VIESData|false
      */
-    public function get_vies_data($euvat)
+    public function get_vies_data(string $euvat): VIESData|false
     {
         // clear error
         $this->clear();
@@ -150,7 +162,7 @@ class VIESAPIClient
     
         // send request
         $doc = $this->get($url);
-    
+
         if (! $doc) {
             return false;
         }
@@ -164,7 +176,7 @@ class VIESAPIClient
      * @param string $euvat EU VAT number with 2-letter country prefix
      * @return VIESData|false
      */
-    public function get_vies_data_parsed($euvat)
+    public function get_vies_data_parsed(string $euvat): VIESData|false
     {
         // clear error
         $this->clear();
@@ -192,7 +204,7 @@ class VIESAPIClient
      * @param array $numbers array of EU VAT numbers
      * @return string|false batch token for checking status and getting the result
      */
-    public function get_vies_data_async($numbers)
+    public function get_vies_data_async(array $numbers): string|false
     {
         // clear error
         $this->clear();
@@ -244,7 +256,7 @@ class VIESAPIClient
      * @param string $token batch token received from get_vies_data_async function
      * @return BatchResult|false batch result
      */
-    public function get_vies_data_async_result($token)
+    public function get_vies_data_async_result(string $token): BatchResult|false
     {
         // clear error
         $this->clear();
@@ -301,7 +313,7 @@ class VIESAPIClient
      * Get current account status
      * @return AccountStatus|false
      */
-    public function get_account_status()
+    public function get_account_status(): AccountStatus|false
     {
         // clear error
         $this->clear();
@@ -334,15 +346,15 @@ class VIESAPIClient
 		$as->request_delay = intval($this->xpath($doc, '/result/account/billingPlan/requestDelay/text()'));
 		$as->domain_limit = intval($this->xpath($doc, '/result/account/billingPlan/domainLimit/text()'));
 		
-		$as->overplan_allowed = ($this->xpath($doc, '/result/account/billingPlan/overplanAllowed/text()') == 'true' ? true : false);
-		$as->excel_addin = ($this->xpath($doc, '/result/account/billingPlan/excelAddin/text()') == 'true' ? true : false);
-		$as->app = ($this->xpath($doc, '/result/account/billingPlan/app/text()') == 'true' ? true : false);
-        $as->cli = ($this->xpath($doc, '/result/account/billingPlan/cli/text()') == 'true' ? true : false);
-		$as->stats = ($this->xpath($doc, '/result/account/billingPlan/stats/text()') == 'true' ? true : false);
-		$as->monitor = ($this->xpath($doc, '/result/account/billingPlan/monitor/text()') == 'true' ? true : false);
+		$as->overplan_allowed = $this->xpath($doc, '/result/account/billingPlan/overplanAllowed/text()') == 'true';
+		$as->excel_addin = $this->xpath($doc, '/result/account/billingPlan/excelAddin/text()') == 'true';
+		$as->app = $this->xpath($doc, '/result/account/billingPlan/app/text()') == 'true';
+        $as->cli = $this->xpath($doc, '/result/account/billingPlan/cli/text()') == 'true';
+		$as->stats = $this->xpath($doc, '/result/account/billingPlan/stats/text()') == 'true';
+		$as->monitor = $this->xpath($doc, '/result/account/billingPlan/monitor/text()') == 'true';
 		
-		$as->func_get_vies_data = ($this->xpath($doc, '/result/account/billingPlan/funcGetVIESData/text()') == 'true' ? true : false);
-        $as->func_get_vies_data_parsed = ($this->xpath($doc, '/result/account/billingPlan/funcGetVIESDataParsed/text()') == 'true' ? true : false);
+		$as->func_get_vies_data = $this->xpath($doc, '/result/account/billingPlan/funcGetVIESData/text()') == 'true';
+        $as->func_get_vies_data_parsed = $this->xpath($doc, '/result/account/billingPlan/funcGetVIESDataParsed/text()') == 'true';
 
 		$as->vies_data_count = intval($this->xpath($doc, '/result/account/requests/viesData/text()'));
         $as->vies_data_parsed_count = intval($this->xpath($doc, '/result/account/requests/viesDataParsed/text()'));
@@ -355,7 +367,7 @@ class VIESAPIClient
      * Get current EU VIES system status
      * @return VIESStatus|false
      */
-    public function get_vies_status()
+    public function get_vies_status(): VIESStatus|false
     {
         // clear error
         $this->clear();
@@ -397,16 +409,16 @@ class VIESAPIClient
      * Get last error code
      * @return int error code
      */
-    public function get_last_error_code()
+    public function get_last_error_code(): int
     {
         return $this->errcode;
     }
 
     /**
      * Get last error message
-     * @return string error message
+     * @return string|null error message
      */
-    public function get_last_error()
+    public function get_last_error(): ?string
     {
         return $this->err;
     }
@@ -414,7 +426,7 @@ class VIESAPIClient
     /**
      * Clear error
      */
-    private function clear()
+    private function clear(): void
     {
         $this->errcode = 0;
         $this->err = '';
@@ -422,11 +434,11 @@ class VIESAPIClient
 
     /**
      * Parse VIES data object from XML document
-     * @param \SimpleXMLElement $doc XML document
+     * @param SimpleXMLElement $doc XML document
      * @param string $prefix XPath prefix
      * @return VIESData
      */
-    private function parse($doc, $prefix)
+    private function parse(SimpleXMLElement $doc, string $prefix): VIESData
     {
         $vies = new VIESData();
 
@@ -470,9 +482,9 @@ class VIESAPIClient
     /**
      * Set error details
      * @param int $code error code
-     * @param string $err error message
+     * @param string|null $err error message
      */
-    private function set($code, $err = null)
+    private function set(int $code, ?string $err = null): void
     {
         $this->errcode = $code;
         $this->err = (empty($err) ? Error::message($code) : $err);
@@ -484,7 +496,7 @@ class VIESAPIClient
      * @param string $url target URL
      * @return string|false
      */
-    private function auth($method, $url)
+    private function auth(string $method, string $url): string|false
     {
         // parse url
         $u = parse_url($url);
@@ -494,7 +506,12 @@ class VIESAPIClient
         }
         
         // prepare auth header
-        $nonce = bin2hex(openssl_random_pseudo_bytes(4));
+        try {
+            $nonce = bin2hex(openssl_random_pseudo_bytes(4));
+        } catch (Exception) {
+            return false;
+        }
+
         $ts = time();
         
         $str = "" . $ts . "\n"
@@ -506,7 +523,6 @@ class VIESAPIClient
             . "\n";
         
         $mac = base64_encode(hash_hmac('sha256', $str, $this->key, true));
-        
         if (! $mac) {
             return false;
         }
@@ -518,7 +534,7 @@ class VIESAPIClient
      * Prepare user agent information header content
      * @return string
      */
-    private function user_agent()
+    private function user_agent(): string
     {
         return 'User-Agent: ' . (! empty($this->app) ? $this->app . ' ' : '') . 'VIESAPIClient/' . self::VERSION
             . ' PHP/' . phpversion();
@@ -526,9 +542,9 @@ class VIESAPIClient
 
     /**
      * Set some common CURL options
-     * @param resource $curl
+     * @param CurlHandle $curl
      */
-    private function set_curl_opt($curl)
+    private function set_curl_opt(CurlHandle $curl): void
     {
         if (strtoupper(substr(PHP_OS, 0, 3)) == 'WIN') {
             // curl on Windows does not know where to look for certificates
@@ -541,18 +557,17 @@ class VIESAPIClient
         curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
 
         // allow customization
-        if (is_callable($this->curl_cb)) {
-            $cb = $this->curl_cb;
-            $cb($curl);
+        if ($this->curl_cb !== null) {
+            ($this->curl_cb)($curl);
         }
     }
 
     /**
      * Get result of HTTP GET request
      * @param string $url target URL
-     * @return \SimpleXMLElement|false
+     * @return SimpleXMLElement|false
      */
-    private function get($url)
+    private function get(string $url): SimpleXMLElement|false
     {
         // auth
         $auth = $this->auth('GET', $url);
@@ -591,8 +606,6 @@ class VIESAPIClient
 
         $code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
-        curl_close($curl);
-
         if (! $code) {
             $this->set(Error::CLI_RESPONSE);
             return false;
@@ -626,9 +639,9 @@ class VIESAPIClient
      * @param string $url target URL
      * @param string $content_type content type
      * @param string $content content
-     * @return \SimpleXMLElement|false
+     * @return SimpleXMLElement|false
      */
-    private function post($url, $content_type, $content)
+    private function post(string $url, string $content_type, string $content): SimpleXMLElement|false
     {
         // auth
         $auth = $this->auth('POST', $url);
@@ -669,9 +682,6 @@ class VIESAPIClient
         }
 
         $code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-
-        curl_close($curl);
-
         if (! $code) {
             $this->set(Error::CLI_RESPONSE);
             return false;
@@ -702,11 +712,11 @@ class VIESAPIClient
 
     /**
      * Get element content as text
-     * @param \SimpleXMLElement $doc XML document
+     * @param SimpleXMLElement $doc XML document
      * @param string $path xpath string
      * @return string
      */
-    private function xpath($doc, $path)
+    private function xpath(SimpleXMLElement $doc, string $path): string
     {
         $a = $doc->xpath($path);
         
@@ -723,11 +733,11 @@ class VIESAPIClient
 
     /**
      * Get element content as date in format yyyy-mm-dd
-     * @param \SimpleXMLElement $doc XML document
+     * @param SimpleXMLElement $doc XML document
      * @param string $path xpath string
      * @return string output date
      */
-    private function xpath_date($doc, $path)
+    private function xpath_date(SimpleXMLElement $doc, string $path): string
     {
         $val = $this->xpath($doc, $path);
         
@@ -740,11 +750,11 @@ class VIESAPIClient
 
     /**
      * Get element content as date and time in format yyyy-mm-dd hh:mm:ss
-     * @param \SimpleXMLElement $doc XML document
+     * @param SimpleXMLElement $doc XML document
      * @param string $path xpath string
      * @return string output date time
      */
-    private function xpath_datetime($doc, $path)
+    private function xpath_datetime(SimpleXMLElement $doc, string $path): string
     {
         $val = $this->xpath($doc, $path);
 
@@ -761,7 +771,7 @@ class VIESAPIClient
      * @param string $number search number value
      * @return string|false
      */
-    private function get_path_suffix($type, $number)
+    private function get_path_suffix(int $type, string $number): string|false
     {
         if ($type == Number::NIP) {
             if (! NIP::is_valid($number)) {
@@ -790,7 +800,7 @@ class VIESAPIClient
      * @param string $guid input string
      * @return bool true if string is valid GUID
      */
-    public function is_guid($guid)
+    public function is_guid(string $guid): bool
     {
         if (preg_match('/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i', $guid) != 1) {
             return false;

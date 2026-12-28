@@ -26,13 +26,13 @@ namespace VIESAPI;
  */
 class CountryStatus
 {
-    const UNKNOWN = 'Unknown';
-    const AVAILABLE = 'Available';
-    const UNAVAILABLE = 'Unavailable';
+    const string UNKNOWN = 'Unknown';
+    const string AVAILABLE = 'Available';
+    const string UNAVAILABLE = 'Unavailable';
 
-    public $countryCode;
+    public string $countryCode;
 
-    public $status;
+    public string $status;
 
     /**
      * Get object data as string
